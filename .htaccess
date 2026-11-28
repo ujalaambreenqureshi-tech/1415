@@ -1,0 +1,17 @@
+# GoogieHost / Apache Configuration
+RewriteEngine On
+RewriteBase /
+
+# Explicit API Routing
+RewriteRule ^api/checkout/?$ api/checkout/index.php [L,QSA]
+RewriteRule ^api/payment/callback/jazzcash/?$ api/payment/callback/jazzcash.php [L,QSA]
+RewriteRule ^api/payment/callback/easypaisa/?$ api/payment/callback/easypaisa.php [L,QSA]
+RewriteRule ^api/payment/callback/card/?$ api/payment/callback/card.php [L,QSA]
+
+# Remove .html extension
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([^.]+)$ $1.html [NC,L]
+
+# Custom Error Document
+ErrorDocument 404 /index.html
