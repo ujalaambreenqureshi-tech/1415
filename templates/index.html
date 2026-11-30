@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}Jumma Couture By Noman — Official Luxury Storefront{% endblock %}
+
+{% block content %}
+<!-- Full Picture Slideshow (Replacing static Timeless Tradition section per user request) -->
+<section class="luxury-slideshow-section" style="margin-top: 10px; margin-bottom: 40px;">
+  <div class="slideshow-wrapper">
+    <div class="slideshow-slides" id="luxury-slides-container">
+      <!-- Slide 1: Emerald & Gold Bridal (User's Model Image) -->
+      <div class="slideshow-slide active">
+        <div class="slide-grid">
+          <div class="slide-info-col">
+            <span class="slide-tag">✦ Handcrafted Bridal Elegance ✦</span>
+            <h2 class="slide-heading">Luxury Bridal Couture</h2>
+            <p class="slide-description">An exquisite masterpiece in rich Emerald Sheesha Silk, hand-embellished with Japanese Cut Dana, Kora Dabka work & 180-inch grand flare.</p>
+            <div class="slide-actions">
+              <a href="/product/zari-embroidered-lehenga" class="btn-primary">
+                EXPLORE BRIDAL COUTURE →
+              </a>
+            </div>
+          </div>
+          <a href="/product/zari-embroidered-lehenga" class="slide-media-col" title="Click to view details and all remaining photos">
+            <img src="/static/images/emerald-gold-lehenga.jpg" alt="Luxury Bridal Couture – Handcrafted Bridal Elegance"
+              class="slide-model-photo" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Slide 2: Crimson Sheesha Silk Bridal & Wedding -->
+      <div class="slideshow-slide">
+        <div class="slide-grid">
+          <div class="slide-info-col">
+            <span class="slide-tag">✦ Bridal &amp; Wedding Masterpiece ✦</span>
+            <h2 class="slide-heading">Crimson Sheesha Silk Ensemble</h2>
+            <p class="slide-description">Rich traditional hand embroidery showcasing elaborate Kora Dabka, Baithki work, Cut Dana, mirror-work floral motifs, and Jamawar pairing.</p>
+            <div class="slide-actions">
+              <a href="/product/crimson-sheesha-silk-hand-embroidered-ensemble" class="btn-primary">
+                EXPLORE BRIDAL &amp; WEDDING →
+              </a>
+            </div>
+          </div>
+          <a href="/product/crimson-sheesha-silk-hand-embroidered-ensemble" class="slide-media-col" title="Click to view Crimson Sheesha Silk details">
+            <img src="/static/images/crimson-silk-model.jpg" alt="Crimson Sheesha Silk Ensemble" class="slide-model-photo" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Slide 3: Champagne Gold Bridal & Wedding -->
+      <div class="slideshow-slide">
+        <div class="slide-grid">
+          <div class="slide-info-col">
+            <span class="slide-tag">✦ Royal Wedding Edit ✦</span>
+            <h2 class="slide-heading">Champagne Gold Embroidered Ensemble</h2>
+            <p class="slide-description">Graceful flowing silhouette with antique golden Dabka, Bathki, Kacha handwork, and deep red floral accents along the scalloped border.</p>
+            <div class="slide-actions">
+              <a href="/product/champagne-gold-handcrafted-embroidered-ensemble" class="btn-primary">
+                EXPLORE CHAMPAGNE GOLD →
+              </a>
+            </div>
+          </div>
+          <a href="/product/champagne-gold-handcrafted-embroidered-ensemble" class="slide-media-col" title="Click to view Champagne Gold details">
+            <img src="/static/images/champagne-gold-model.jpg" alt="Champagne Gold Embroidered Ensemble" class="slide-model-photo" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Slide 4: Royal Fuchsia Festive -->
+      <div class="slideshow-slide">
+        <div class="slide-grid">
+          <div class="slide-info-col">
+            <span class="slide-tag">✦ Festive Celebrations ✦</span>
+            <h2 class="slide-heading">Royal Fuchsia Sheesha Silk</h2>
+            <p class="slide-description">Vibrant handcrafted Dabka, pearl &amp; crystal artistry with an overlapping neckline, 160-inch flare palazzo, and pure silk Churi dupatta.</p>
+            <div class="slide-actions">
+              <a href="/product/royal-fuchsia-sheesha-silk-ensemble" class="btn-primary">
+                EXPLORE FESTIVE WEAR →
+              </a>
+            </div>
+          </div>
+          <a href="/product/royal-fuchsia-sheesha-silk-ensemble" class="slide-media-col" title="Click to view Royal Fuchsia details">
+            <img src="/static/images/royal-fuchsia-model.jpg" alt="Royal Fuchsia Sheesha Silk Ensemble" class="slide-model-photo" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <button class="slide-btn prev" onclick="moveSlide(-1)" aria-label="Previous Slide">‹</button>
+    <button class="slide-btn next" onclick="moveSlide(1)" aria-label="Next Slide">›</button>
+
+    <!-- Pagination Dots -->
+    <div class="slideshow-dots" id="slideshow-dots-wrap">
+      <span class="slide-dot active" onclick="setSlide(0)"></span>
+      <span class="slide-dot" onclick="setSlide(1)"></span>
+      <span class="slide-dot" onclick="setSlide(2)"></span>
+      <span class="slide-dot" onclick="setSlide(3)"></span>
+    </div>
+  </div>
+</section>
+
+<!-- Shop By Occasion (Clean Modern Photo Cards - Zero Circles) -->
+<section style="padding: 10px 0 40px;">
+  <div class="section-header">
+    <h3 class="section-title">Shop by Occasion</h3>
+    <p class="section-subtitle">Handcrafted ensembles curated for life's most cherished milestones</p>
+  </div>
+
+  <div class="occasions-container">
+    <a href="/bridal" class="occasion-card">
+      <div class="occasion-thumb">
+        <img src="/static/images/crimson-silk-model.jpg" alt="Bridal Couture" />
+      </div>
+      <span class="occasion-name">Bridal Couture</span>
+    </a>
+
+    <a href="/wedding" class="occasion-card">
+      <div class="occasion-thumb">
+        <img src="/static/images/champagne-gold-model.jpg" alt="Wedding Ensembles" />
+      </div>
+      <span class="occasion-name">Wedding</span>
+    </a>
+
+    <a href="/festive" class="occasion-card">
+      <div class="occasion-thumb">
+        <img src="/static/images/royal-fuchsia-model.jpg" alt="Festive Celebrations" />
+      </div>
+      <span class="occasion-name">Festive</span>
+    </a>
+
+    <a href="/party" class="occasion-card">
+      <div class="occasion-thumb">
+        <img src="/static/images/emerald-silk-front.jpg" alt="Party Wear & Festive Ensembles" />
+      </div>
+      <span class="occasion-name" style="color: #D4AF37; font-weight: 700;">Party Wear</span>
+    </a>
+  </div>
+</section>
+
+<!-- Curated Collections -->
+<section style="padding: 20px 0 50px;">
+  <div class="section-header">
+    <h3 class="section-title">Curated Collections</h3>
+    <p class="section-subtitle">Discover our most coveted silhouettes, tailored for modern elegance</p>
+  </div>
+
+  <div class="collection-tabs">
+    <button class="tab-btn active" onclick="filterTab('all', this)">All Highlights</button>
+    <button class="tab-btn" onclick="filterTab('bridal', this)">Bridal &amp; Wedding</button>
+    <button class="tab-btn" onclick="filterTab('festive', this)">Festive</button>
+    <button class="tab-btn" onclick="filterTab('party', this)">Party Wear</button>
+  </div>
+
+  <div class="products-grid" id="homepage-products-grid">
+    {% for product in featured_products %}
+    {% if product.category != 'Jewelry' and product.category != 'Footwear' %}
+    <div class="product-card" data-category="{{ product.category|lower }} {% if product.is_bridal or product.occasion == 'Bridal' %}bridal{% endif %}">
+      {% if product.is_bestseller %}
+      <span class="product-badge">Bestseller</span>
+      {% elif product.is_new %}
+      <span class="product-badge">New Arrival</span>
+      {% endif %}
+
+      <button class="wishlist-toggle" data-wishlist-slug="{{ product.slug }}"
+        onclick="toggleWishlist('{{ product.slug }}', '{{ product.title }}')" title="Save to Wishlist">
+        ♡
+      </button>
+
+      <a href="/product/{{ product.slug }}" class="product-img-wrap">
+        <img src="/static/images/{{ product.colors[0].image }}" alt="{{ product.title }}"
+          id="card-img-{{ product.id }}" />
+      </a>
+
+      <div class="product-details">
+        <a href="/product/{{ product.slug }}">
+          <h4 class="product-title">{{ product.title }}</h4>
+        </a>
+        <p class="product-subtitle">{{ product.subtitle }}</p>
+
+        <!-- Circular Color Swatches -->
+        <div class="color-swatches" title="Select color to preview">
+          {% for color in product.colors %}
+          <div class="color-swatch-dot {% if loop.first %}active{% endif %}" style="background-color: {{ color.hex }};"
+            data-color-name="{{ color.name }}" data-image="{{ color.image }}" data-variant-id="{{ color.variant_id }}"
+            title="{{ color.name }}">
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="product-price-row">
+          <span class="sale-price" data-price-pkr="{{ product.sale_price_pkr }}">Rs. {{
+            "{:,}".format(product.sale_price_pkr) }}</span>
+          <span class="base-price" data-price-pkr="{{ product.base_price_pkr }}">Rs. {{
+            "{:,}".format(product.base_price_pkr) }}</span>
+        </div>
+
+        <div class="product-card-actions">
+          <button class="btn-card-action btn-add-bag" onclick="addToCart({
+              slug: '{{ product.slug }}',
+              title: '{{ product.title }}',
+              price: {{ product.sale_price_pkr }},
+              image: '{{ product.colors[0].image }}',
+              color: '{{ product.colors[0].name }}',
+              size: '{{ product.sizes[0] }}',
+              qty: 1
+            })">
+            ADD TO BAG
+          </button>
+          <button class="btn-card-action btn-buy-now" onclick="buyNow({
+              slug: '{{ product.slug }}',
+              title: '{{ product.title }}',
+              price: {{ product.sale_price_pkr }},
+              image: '{{ product.colors[0].image }}',
+              color: '{{ product.colors[0].name }}',
+              size: '{{ product.sizes[0] }}',
+              qty: 1
+            })">
+            BUY NOW
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Style It Your Way (Lookbook Bundle) -->
+<section class="lookbook-section">
+  <div class="section-header">
+    <h3 class="section-title">Style It Your Way</h3>
+    <p class="section-subtitle">Complete your celebration ensemble with handcrafted velvet potlis and pure silk dupattas
+    </p>
+  </div>
+
+  <div class="lookbook-strip">
+    <div class="lookbook-item">
+      <img src="/static/images/crimson-silk-model.jpg" alt="Crimson Sheesha Silk Ensemble" />
+      <div>
+        <div class="lookbook-name">Crimson Sheesha Silk</div>
+        <div class="lookbook-price" data-price-pkr="148000">Rs. 148,000</div>
+      </div>
+    </div>
+
+    <span class="lookbook-plus">+</span>
+
+    <div class="lookbook-item">
+      <img src="/static/images/champagne-gold-model.jpg" alt="Champagne Gold Ensemble" />
+      <div>
+        <div class="lookbook-name">Champagne Gold</div>
+        <div class="lookbook-price" data-price-pkr="108000">Rs. 108,000</div>
+      </div>
+    </div>
+
+    <span class="lookbook-plus">+</span>
+
+    <div class="lookbook-item">
+      <img src="/static/images/royal-fuchsia-model.jpg" alt="Royal Fuchsia Festive" />
+      <div>
+        <div class="lookbook-name">Royal Fuchsia</div>
+        <div class="lookbook-price" data-price-pkr="64000">Rs. 64,000</div>
+      </div>
+    </div>
+
+    <button class="btn-bundle" onclick="addLookbookBundle()">
+      ADD ENTIRE LOOK TO BAG
+    </button>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function filterTab(category, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('#homepage-products-grid .product-card');
+    cards.forEach(card => {
+      const cats = (card.getAttribute('data-category') || '').toLowerCase().split(/\s+/);
+      if (category === 'all' || cats.includes(category.toLowerCase())) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script>
+{% endblock %}
