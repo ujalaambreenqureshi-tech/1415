@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Owner Initial Setup | Jumma Couture by Noman</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: #0E0D0D;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: #FAF8F5;
+      border: 1px solid #CBB279;
+      border-radius: 10px;
+      max-width: 460px;
+      width: 100%;
+      padding: 34px 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .brand-header { text-align: center; margin-bottom: 24px; }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      color: #0E0D0D;
+      margin: 0 0 6px 0;
+      letter-spacing: 1px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #8C7338;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+    .info-box {
+      background: #FFF9EB;
+      border: 1px solid #E5D4A6;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #5C491E;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .alert-error {
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2A2621;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #DDD6CA;
+      border-radius: 6px;
+      font-size: 13.5px;
+      background: #FFFFFF;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: #BFA15F;
+      box-shadow: 0 0 0 3px rgba(191,161,95,0.18);
+    }
+    .hint { font-size: 11px; color: #6E6860; margin-top: 4px; }
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: #0E0D0D;
+      color: #FAF8F5;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .btn-submit:hover { background: #BFA15F; color: #0E0D0D; }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: #6E6860;
+      text-decoration: none;
+    }
+    .back-link:hover { color: #0E0D0D; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand-header">
+      <h1 class="brand-title">Owner Account Setup</h1>
+      <div class="brand-sub">Jumma Couture by Noman</div>
+    </div>
+
+    <div class="info-box">
+      <strong>One-Time Private Setup:</strong> No default password exists. Enter your own email, password, and a personal recovery passphrase to lock your Admin Dashboard.
+    </div>
+
+    {% if error %}
+    <div class="alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/admin/setup" autocomplete="off">
+      <div class="form-group">
+        <label for="email">Owner Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" required placeholder="Enter your private admin email" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Create Password</label>
+        <input type="password" id="password" name="password" class="form-control" required minlength="8" placeholder="Minimum 8 characters" />
+        <div class="hint">Use a strong password (letters, numbers &amp; symbols).</div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="8" placeholder="Re-enter your password" />
+      </div>
+
+      <div class="form-group">
+        <label for="recovery_phrase">Personal Recovery Passphrase (For Password Reset)</label>
+        <input type="password" id="recovery_phrase" name="recovery_phrase" class="form-control" required minlength="6" placeholder="Secret phrase only you know" />
+        <div class="hint">Keep this safe—you will need it if you ever forget your password.</div>
+      </div>
+
+      <button type="submit" class="btn-submit">Create Owner Account &amp; Lock Portal</button>
+    </form>
+
+    <a href="/" class="back-link">← Return to Storefront</a>
+  </div>
+</body>
+</html>
+

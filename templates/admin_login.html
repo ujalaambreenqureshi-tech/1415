@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Private Owner Login | Jumma Couture by Noman</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: #0E0D0D;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: #FAF8F5;
+      border: 1px solid #CBB279;
+      border-radius: 10px;
+      max-width: 420px;
+      width: 100%;
+      padding: 34px 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .brand-header { text-align: center; margin-bottom: 24px; }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      color: #0E0D0D;
+      margin: 0 0 6px 0;
+      letter-spacing: 1px;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: #8C7338;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+    .alert-error {
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+    }
+    .alert-success {
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      color: #166534;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2A2621;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #DDD6CA;
+      border-radius: 6px;
+      font-size: 13.5px;
+      background: #FFFFFF;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: #BFA15F;
+      box-shadow: 0 0 0 3px rgba(191,161,95,0.18);
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: #0E0D0D;
+      color: #FAF8F5;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .btn-submit:hover { background: #BFA15F; color: #0E0D0D; }
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      font-size: 12px;
+    }
+    .auth-links a {
+      color: #6E6860;
+      text-decoration: none;
+    }
+    .auth-links a:hover { color: #0E0D0D; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand-header">
+      <h1 class="brand-title">Owner Admin Login</h1>
+      <div class="brand-sub">Jumma Couture by Noman</div>
+    </div>
+
+    {% if error %}
+    <div class="alert-error">{{ error }}</div>
+    {% endif %}
+    {% if success %}
+    <div class="alert-success">{{ success }}</div>
+    {% endif %}
+
+    <form method="POST" action="/admin/login">
+      <div class="form-group">
+        <label for="email">Owner Email</label>
+        <input type="email" id="email" name="email" class="form-control" required placeholder="Enter your admin email" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" required placeholder="Enter your password" />
+      </div>
+
+      <button type="submit" class="btn-submit">Sign In to Dashboard</button>
+    </form>
+
+    <div class="auth-links">
+      <a href="/admin/reset-password">Forgot Password?</a>
+      <a href="/">← Back to Store</a>
+    </div>
+  </div>
+</body>
+</html>
+

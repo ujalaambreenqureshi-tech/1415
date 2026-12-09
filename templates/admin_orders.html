@@ -1,0 +1,1190 @@
+{% extends "base.html" %}
+
+{% block title %}Order Management & Verification | Jumma Couture by Noman{% endblock %}
+
+{% block extra_head %}
+<style>
+.admin-container {
+  max-width: 1400px;
+  margin: 30px auto 80px;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-title {
+  font-family: 'Cinzel', serif;
+  font-size: 24px;
+  color: #0E0D0D;
+  margin: 0;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid #E8E2D9;
+}
+
+.admin-tab-btn {
+  padding: 12px 22px;
+  background: none;
+  border: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #6E6860;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.25s ease;
+}
+
+.admin-tab-btn.active {
+  color: #0E0D0D;
+  border-bottom-color: #BFA15F;
+}
+
+.admin-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E2D9;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+  padding: 24px 20px;
+  margin-bottom: 24px;
+  box-sizing: border-box;
+}
+
+/* Orders Table */
+.orders-table-wrapper {
+  overflow-x: auto;
+  border-radius: 6px;
+  border: 1px solid #E8E2D9;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.orders-table th {
+  background: #FAF8F5;
+  padding: 12px 14px;
+  font-weight: 700;
+  color: #4A4641;
+  border-bottom: 1px solid #E8E2D9;
+  white-space: nowrap;
+}
+
+.orders-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #F0ECE4;
+  vertical-align: middle;
+}
+
+.orders-table tr:hover {
+  background: #FCFBF9;
+}
+
+/* Badges */
+.badge-status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.badge-status.verification-pending {
+  background: #FFF3CD;
+  color: #856404;
+  border: 1px solid #FFEEBA;
+}
+
+.badge-status.paid {
+  background: #D4EDDA;
+  color: #155724;
+  border: 1px solid #C3E6CB;
+}
+
+.badge-status.unpaid,
+.badge-status.pending {
+  background: #E2E3E5;
+  color: #383D41;
+  border: 1px solid #D6D8DB;
+}
+
+.badge-status.confirmed {
+  background: #CCE5FF;
+  color: #004085;
+  border: 1px solid #B8DAFF;
+}
+
+.badge-status.processing {
+  background: #D1ECF1;
+  color: #0C5460;
+  border: 1px solid #BEE5EB;
+}
+
+.badge-status.shipped {
+  background: #D4EDDA;
+  color: #155724;
+  border: 1px solid #C3E6CB;
+}
+
+.badge-status.delivered {
+  background: #C3E6CB;
+  color: #155724;
+  border: 1px solid #8FD19E;
+}
+
+.badge-status.failed,
+.badge-status.cancelled {
+  background: #F8D7DA;
+  color: #721C24;
+  border: 1px solid #F5C6CB;
+}
+
+.badge-status.refunded {
+  background: #E8DAEF;
+  color: #6C3483;
+  border: 1px solid #D7BDE2;
+}
+
+.status-select {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  border: 1px solid #D9D2C7;
+  border-radius: 4px;
+  background: #FAF8F5;
+  cursor: pointer;
+  outline: none;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.status-select:focus {
+  border-color: #BFA15F;
+}
+
+.input-sm {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 11px;
+  border: 1px solid #D9D2C7;
+  border-radius: 4px;
+  background: #FFF;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+}
+
+.btn-update-row {
+  width: 100%;
+  padding: 6px 10px;
+  background: #0E0D0D;
+  color: #FAF8F5;
+  border: 1px solid #0E0D0D;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-update-row:hover {
+  background: #BFA15F;
+  border-color: #BFA15F;
+  color: #0E0D0D;
+}
+
+/* Toast message */
+#toast-notification {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #0E0D0D;
+  color: #FAF8F5;
+  padding: 12px 22px;
+  border-radius: 6px;
+  font-size: 13px;
+  z-index: 999999;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  border-left: 4px solid #BFA15F;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero-banner" style="padding: 32px 20px; text-align: center; background: #0E0D0D; color: #FAF8F5; margin-bottom: 20px;">
+  <h2 style="font-family: 'Cinzel', serif; font-size: 24px; letter-spacing: 1.5px; margin: 0 0 6px 0; color: #FAF8F5;">Owner Order Management & Fulfillment</h2>
+  <p style="font-size: 12.5px; color: #CBB279; margin: 0;">Jumma Couture by Noman | Secure Backend Order & Courier Control</p>
+</div>
+
+<div class="admin-container">
+  <div class="admin-header">
+    <div>
+      <h1 class="admin-title">Orders Dashboard</h1>
+      <p style="font-size: 12.5px; color: #6E6860; margin: 4px 0 0 0;">
+        Review customer orders, update payment & fulfillment status, and assign courier tracking IDs.
+      </p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+      {% if admin_email %}
+      <span style="font-size: 11.5px; color: #4A4641; background: #F5F2EB; padding: 6px 12px; border-radius: 20px; border: 1px solid #DDD6CA;">
+        🔒 Owner: <strong>{{ admin_email }}</strong>
+      </span>
+      {% endif %}
+      <a href="/admin/security" class="btn-primary" style="padding: 8px 14px; font-size: 12px; background: #FFF; color: #0E0D0D; border: 1px solid #DDD;">Security &amp; Password</a>
+      <a href="/track-order" target="_blank" class="btn-primary" style="padding: 8px 14px; font-size: 12px; background: #FFF; color: #0E0D0D; border: 1px solid #DDD;">Customer Tracking</a>
+      <a href="/admin/logout" class="btn-primary" style="padding: 8px 14px; font-size: 12px; background: #991B1B; border-color: #991B1B; color: #FFF;">Sign Out</a>
+    </div>
+  </div>
+
+  <div class="admin-tabs" style="overflow-x: auto; white-space: nowrap;">
+    <button class="admin-tab-btn active" onclick="switchAdminTab('tab-orders', this)">Customer Orders ({{ orders|length }})</button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('tab-products', this)">Product Management ({{ products|length }})</button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('tab-config', this)">Payment Gateway Settings</button>
+  </div>
+
+  <!-- TAB 1: ORDERS LIST & PAYMENT VERIFICATION -->
+  <div id="tab-orders" class="admin-tab-content">
+
+    <!-- AWAITING PAYMENT VERIFICATION SECTION -->
+    <div class="admin-card" style="border: 1.5px solid #BFA15F; background: #FFFDF8;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <div>
+          <h3 style="font-family: 'Cinzel', serif; font-size: 17px; margin: 0; color: #0E0D0D;">
+            ⏳ Awaiting Payment Verification ({{ awaiting_orders|length }})
+          </h3>
+          <p style="font-size: 12px; color: #6E6860; margin: 4px 0 0 0;">
+            Check your actual UBL Bank / JazzCash / Easypaisa receiving account before confirming payment. Never confirm solely based on a screenshot.
+          </p>
+        </div>
+      </div>
+
+      {% if awaiting_orders|length == 0 %}
+      <div style="padding: 18px; text-align: center; background: #FFFFFF; border: 1px dashed #DDD6CA; border-radius: 6px; font-size: 12.5px; color: #6E6860;">
+        ✓ No orders are currently awaiting payment verification.
+      </div>
+      {% else %}
+      <div class="orders-table-wrapper">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Method &amp; TxID</th>
+              <th>Ordered Items &amp; Total</th>
+              <th>Payment Screenshot</th>
+              <th style="min-width: 220px;">Owner Verification Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in awaiting_orders %}
+            <tr>
+              <td><strong style="font-family: monospace;">{{ o.order_number }}</strong><br /><small style="color:#6E6860;">{{ o.created_at[:16] if o.created_at else '' }}</small></td>
+              <td>
+                <strong>{{ o.customer_name }}</strong><br />
+                <small>{{ o.customer_phone }}</small>
+              </td>
+              <td>
+                <strong>{{ o.payment_method }}</strong><br />
+                <span style="font-family: monospace; background: #F3F4F6; padding: 2px 6px; border-radius: 4px; font-size: 11px;">TxID: {{ o.transaction_id }}</span>
+              </td>
+              <td>
+                <strong style="font-size: 13.5px;">Rs. {{ "{:,}".format(o.total_amount|int) }}</strong>
+                <div style="font-size: 11px; color: #6E6860;">
+                  {% for it in o.order_items %}
+                    <div>• {{ it.title }} ({{ it.size or 'M' }} × {{ it.qty }})</div>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                {% if o.receipt_path %}
+                <button type="button" onclick="viewOrderReceipt('{{ o.order_number }}', '{{ o.receipt_path }}')" style="padding: 6px 12px; background: #0E0D0D; color: #FAF8F5; border: none; border-radius: 4px; font-size: 11.5px; font-weight: 600; cursor: pointer;">
+                  🖼️ View Receipt
+                </button>
+                {% else %}
+                <span style="color: #991B1B; font-size: 11px;">No receipt attached</span>
+                {% endif %}
+              </td>
+              <td>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button type="button" onclick="confirmPaymentOrder('{{ o.order_number }}')" style="padding: 7px 12px; background: #166534; color: #FFF; border: none; border-radius: 4px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                    ✓ Confirm Payment &amp; Order
+                  </button>
+                  <button type="button" onclick="rejectPaymentOrder('{{ o.order_number }}')" style="padding: 7px 12px; background: #991B1B; color: #FFF; border: none; border-radius: 4px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                    ✕ Reject Payment
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+        <h3 style="font-family: 'Cinzel', serif; font-size: 17px; margin: 0;">All Customer Orders</h3>
+        <div style="font-size: 12px; color: #6E6860; display: flex; gap: 12px; align-items: center;">
+          <span>Filter:</span>
+          <select id="order-filter" onchange="filterOrders(this.value)" class="status-select" style="width: auto;">
+            <option value="ALL">All Orders</option>
+            <option value="Awaiting Payment Verification">Payment: Awaiting Verification</option>
+            <option value="Paid">Payment: Paid</option>
+            <option value="Rejected">Payment: Rejected</option>
+            <option value="Pending">Order: Pending</option>
+            <option value="Confirmed">Order: Confirmed</option>
+            <option value="Processing">Order: Processing</option>
+            <option value="Shipped">Order: Shipped</option>
+            <option value="Delivered">Order: Delivered</option>
+            <option value="Cancelled">Order: Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      {% if orders|length == 0 %}
+      <div style="text-align: center; padding: 40px; color: #6E6860;">
+        <p style="font-size: 32px; margin-bottom: 10px;">📋</p>
+        <p style="font-weight: 600;">No customer orders placed yet.</p>
+        <p style="font-size: 12px;">Orders submitted through customer checkout will appear here in real time.</p>
+      </div>
+      {% else %}
+      <div class="orders-table-wrapper">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Customer Details</th>
+              <th>Items & Total</th>
+              <th>Payment Method</th>
+              <th>Payment Status</th>
+              <th>Order Status</th>
+              <th>Courier Dispatch</th>
+              <th style="min-width: 80px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr class="order-row" data-paystatus="{{ o.payment_status }}" data-ordstatus="{{ o.order_status or 'Pending' }}">
+              <td>
+                <strong style="color: #0E0D0D; font-family: monospace; font-size: 13px;">{{ o.order_number }}</strong>
+              </td>
+              <td style="color: #6E6860; font-size: 11px; white-space: nowrap;">
+                {{ o.created_at[:16] if o.created_at else '' }}
+              </td>
+              <td>
+                <div style="font-weight: 600; color: #0E0D0D;">{{ o.customer_name }}</div>
+                <div style="font-size: 11px; color: #6E6860;">
+                  📞 <a href="https://wa.me/{{ o.customer_phone|replace(' ', '')|replace('-', '') }}" target="_blank" style="text-decoration: underline; color: #1E6B37;">{{ o.customer_phone }}</a>
+                </div>
+                {% if o.customer_email %}
+                <div style="font-size: 11px; color: #6E6860;">✉️ {{ o.customer_email }}</div>
+                {% endif %}
+                <div style="font-size: 11px; color: #4A4641; margin-top: 2px;">
+                  📍 {{ o.address }}, {{ o.city }}
+                </div>
+                {% if o.delivery_instructions %}
+                <div style="font-size: 10px; color: #856404; background: #FFF9E6; padding: 2px 6px; border-radius: 3px; margin-top: 2px;">
+                  Note: {{ o.delivery_instructions }}
+                </div>
+                {% endif %}
+              </td>
+              <td>
+                <div style="font-weight: 700; color: #0E0D0D; font-size: 13.5px;">Rs. {{ "{:,}".format(o.total_amount|int) }}</div>
+                <div style="font-size: 10.5px; color: #6E6860;">
+                  {% for it in o.order_items %}
+                    <div>• {{ it.title }} ({{ it.size or 'M' }} × {{ it.qty }})</div>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: #0E0D0D; font-size: 12px;">{{ o.payment_method }}</span>
+                <div style="font-family: monospace; font-size: 11px; color: #4A4641; margin-top: 2px;">TxID: {{ o.transaction_id }}</div>
+                {% if o.receipt_path %}
+                <button type="button" onclick="viewOrderReceipt('{{ o.order_number }}', '{{ o.receipt_path }}')" style="margin-top: 4px; padding: 3px 8px; font-size: 10.5px; background: #F3F4F6; border: 1px solid #DDD; border-radius: 4px; cursor: pointer;">🖼️ View Receipt</button>
+                {% endif %}
+                {% if o.verified_by %}
+                <div style="font-size: 10px; color: #166534; margin-top: 3px;">By: {{ o.verified_by }} ({{ o.verified_at }})</div>
+                {% endif %}
+              </td>
+              <td>
+                <select id="pay-status-{{ o.order_number }}" class="status-select">
+                  {% for ps in valid_payment_statuses %}
+                  <option value="{{ ps }}" {% if ps == o.payment_status %}selected{% endif %}>{{ ps }}</option>
+                  {% endfor %}
+                </select>
+                <div style="text-align: center;">
+                  <span class="badge-status {{ o.payment_status|lower|replace(' ', '-') }}" id="pay-badge-{{ o.order_number }}">{{ o.payment_status }}</span>
+                </div>
+              </td>
+              <td>
+                <select id="ord-status-{{ o.order_number }}" class="status-select">
+                  {% for os in valid_order_statuses %}
+                  <option value="{{ os }}" {% if os == (o.order_status or 'Pending') %}selected{% endif %}>{{ os }}</option>
+                  {% endfor %}
+                </select>
+                <div style="text-align: center;">
+                  <span class="badge-status {{ (o.order_status or 'pending')|lower|replace(' ', '-') }}" id="ord-badge-{{ o.order_number }}">{{ o.order_status or 'Pending' }}</span>
+                </div>
+              </td>
+              <td style="min-width: 140px;">
+                <input type="text" id="carrier-{{ o.order_number }}" class="input-sm" placeholder="Carrier (e.g. TCS)" value="{{ o.carrier or 'Domestic Express Courier' }}" />
+                <input type="text" id="tracknum-{{ o.order_number }}" class="input-sm" placeholder="Tracking ID #" value="{{ o.tracking_number or '' }}" />
+              </td>
+              <td>
+                <button type="button" class="btn-update-row" onclick="saveOrderRow('{{ o.order_number }}')">Save</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- TAB 1B: PRODUCT MANAGEMENT -->
+  <div id="tab-products" class="admin-tab-content" style="display: none;">
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+        <div>
+          <h3 style="font-family: 'Cinzel', serif; font-size: 17px; margin: 0;">Store Products &amp; Inventory ({{ products|length }})</h3>
+          <p style="font-size: 12px; color: #6E6860; margin: 4px 0 0 0;">Add, edit, publish/unpublish, or delete products. Changes appear live on your store immediately.</p>
+        </div>
+        <button type="button" onclick="openAddProduct()" class="btn-primary" style="padding: 10px 18px; font-size: 12.5px; background: #0E0D0D; color: #FAF8F5; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">
+          ➕ Add New Product
+        </button>
+      </div>
+
+      <!-- Add / Edit Product Panel -->
+      <div id="product-editor-panel" style="display: none; background: #FAF8F5; border: 1.5px solid #CBB279; border-radius: 8px; padding: 20px; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <h4 id="prod-form-title" style="font-family: 'Cinzel', serif; font-size: 16px; margin: 0;">Add New Product</h4>
+          <button type="button" onclick="document.getElementById('product-editor-panel').style.display='none'" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        </div>
+        <form id="product-form" onsubmit="submitProductForm(event)">
+          <input type="hidden" id="prod-id" value="" />
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Product Name *</label>
+              <input type="text" id="prod-title" required class="input-sm" style="padding:8px 10px;font-size:13px;" placeholder="e.g. Royal Emerald Silk Ensemble" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Subtitle</label>
+              <input type="text" id="prod-subtitle" class="input-sm" style="padding:8px 10px;font-size:13px;" placeholder="e.g. Handcrafted Kora Dabka &amp; Cut Dana" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Primary Category *</label>
+              <select id="prod-category" class="status-select" style="padding:8px 10px;font-size:13px;">
+                <option value="Bridal">Bridal</option>
+                <option value="Wedding">Wedding</option>
+                <option value="Festive">Festive</option>
+                <option value="Party Wear">Party Wear</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Original Price (PKR) *</label>
+              <input type="number" id="prod-base-price" required min="1" class="input-sm" style="padding:8px 10px;font-size:13px;" placeholder="e.g. 85000" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Sale Price (PKR) *</label>
+              <input type="number" id="prod-sale-price" required min="1" class="input-sm" style="padding:8px 10px;font-size:13px;" placeholder="e.g. 68000" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Color Name &amp; Swatch</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="text" id="prod-color-name" class="input-sm" style="padding:8px 10px;font-size:13px;margin:0;" placeholder="e.g. Emerald Green" />
+                <input type="color" id="prod-color-hex" value="#093D37" style="width:40px;height:34px;border:1px solid #DDD;border-radius:4px;cursor:pointer;" />
+              </div>
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Stock Quantity</label>
+              <input type="number" id="prod-stock" min="0" value="5" class="input-sm" style="padding:8px 10px;font-size:13px;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Sizes (comma-separated)</label>
+              <input type="text" id="prod-sizes" class="input-sm" style="padding:8px 10px;font-size:13px;" value="XS, S, M, L, XL, Custom Stitched" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:6px;">Show in Store Sections (Occasions):</label>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;">
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="prod_occasions" value="Bridal" /> Bridal</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="prod_occasions" value="Wedding" /> Wedding</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="prod_occasions" value="Festive" /> Festive</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="prod_occasions" value="Party" /> Party Wear</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="prod_occasions" value="Accessories" /> Accessories</label>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px;">
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Fabric Details</label>
+              <input type="text" id="prod-fabric" class="input-sm" style="padding:8px 10px;font-size:13px;" placeholder="e.g. Premium Sheesha Silk" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Embellishment Details</label>
+              <input type="text" id="prod-embellishment" class="input-sm" style="padding:8px 10px;font-size:13px;" placeholder="e.g. Kora Dabka, Cut Dana &amp; Pearls" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Full Description</label>
+            <textarea id="prod-description" rows="4" class="input-sm" style="padding:8px 10px;font-size:13px;width:100%;" placeholder="Enter full product description..."></textarea>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Upload Product Images (Multiple Allowed)</label>
+            <input type="file" id="prod-images" multiple accept="image/*" style="font-size:12.5px;" />
+            <div id="prod-images-note" style="font-size:11px;color:#6E6860;margin-top:4px;">Select 1 or more images (Model, Front, Back, Shalwar, Dupatta).</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="prod-published" checked />
+              <span>Publish immediately on live store</span>
+            </label>
+            <button type="submit" id="btn-save-product" class="btn-primary" style="padding:10px 24px;background:#0E0D0D;color:#FAF8F5;border:none;border-radius:6px;font-weight:700;cursor:pointer;">
+              SAVE PRODUCT
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Products Table -->
+      <div class="orders-table-wrapper">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Product Name</th>
+              <th>Category &amp; Occasions</th>
+              <th>Price (PKR)</th>
+              <th>Stock</th>
+              <th>Visibility</th>
+              <th style="min-width: 190px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            <tr>
+              <td>
+                <img src="/static/images/{{ p.colors[0].image if p.colors else 'emerald-gold-lehenga.jpg' }}" alt="{{ p.title }}" style="width:52px;height:66px;object-fit:cover;border-radius:4px;border:1px solid #DDD;" />
+              </td>
+              <td>
+                <strong>{{ p.title }}</strong><br />
+                <small style="color:#6E6860;">{{ p.colors[0].name if p.colors else 'Standard' }}</small>
+              </td>
+              <td>
+                <span style="font-weight:600;">{{ p.category }}</span><br />
+                <small style="color:#6E6860;">{{ (p.occasions or [p.occasion])|join(', ') }}</small>
+              </td>
+              <td>
+                <strong>Rs. {{ "{:,}".format(p.sale_price_pkr) }}</strong><br />
+                {% if p.base_price_pkr > p.sale_price_pkr %}
+                <small style="text-decoration:line-through;color:#888;">Rs. {{ "{:,}".format(p.base_price_pkr) }}</small>
+                {% endif %}
+              </td>
+              <td>{{ p.colors[0].stock_count if p.colors else 0 }} units</td>
+              <td>
+                {% if p.is_published %}
+                <span class="badge-status paid">Published</span>
+                {% else %}
+                <span class="badge-status pending">Unpublished</span>
+                {% endif %}
+              </td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" onclick="editProductById('{{ p.id }}')" style="padding:5px 10px;background:#0E0D0D;color:#FFF;border:none;border-radius:4px;font-size:11px;cursor:pointer;">Edit</button>
+                  <button type="button" onclick="openEditProductImages('{{ p.id }}')" style="padding:5px 10px;background:#1E40AF;color:#FFF;border:none;border-radius:4px;font-size:11px;cursor:pointer;">🖼️ Edit Product Images</button>
+                  <button type="button" onclick="togglePublishProduct('{{ p.id }}', {{ 'false' if p.is_published else 'true' }})" style="padding:5px 10px;background:#BFA15F;color:#0E0D0D;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">
+                    {{ 'Unpublish' if p.is_published else 'Publish' }}
+                  </button>
+                  <button type="button" onclick="deleteProduct('{{ p.id }}', '{{ p.title|replace("'", "") }}')" style="padding:5px 10px;background:#991B1B;color:#FFF;border:none;border-radius:4px;font-size:11px;cursor:pointer;">Delete</button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PAYMENT GATEWAY CONFIGURATION -->
+  <div id="tab-config" class="admin-tab-content" style="display: none;">
+    <div class="admin-card">
+      <div style="margin-bottom: 20px;">
+        <h3 style="font-family: 'Cinzel', serif; font-size: 17px; margin: 0 0 6px 0;">Payment Gateway & Merchant Configuration</h3>
+        <p style="font-size: 12.5px; color: #6E6860; margin: 0;">
+          Configure secure backend credentials for future merchant account approval (PayFast, Safepay, JazzCash Merchant, Easypaisa Merchant).
+        </p>
+      </div>
+
+      <div style="background: #FDF9F2; border: 1px solid #EEDFBA; border-radius: 6px; padding: 14px; font-size: 12px; color: #6E5F55; line-height: 1.5; margin-bottom: 20px;">
+        🔒 <strong>Backend Security Guarantee:</strong> All internal business account details, API secret keys, and merchant configurations are stored on the server side and never sent to the customer-facing frontend.
+      </div>
+
+      <form id="payment-config-form" onsubmit="savePaymentConfig(event)">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+          <!-- Cash on Delivery -->
+          <div style="background: #FCFBF9; border: 1px solid #E8E2D9; border-radius: 6px; padding: 16px;">
+            <h4 style="margin: 0 0 10px 0; font-size: 14px;">💵 Cash on Delivery (COD)</h4>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Status</label>
+              <select id="cfg_cod_enabled" class="status-select">
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Default Order Status</label>
+              <input type="text" class="input-sm" value="Payment: Unpaid | Order: Pending" disabled />
+            </div>
+          </div>
+
+          <!-- Bank Transfer -->
+          <div style="background: #FCFBF9; border: 1px solid #E8E2D9; border-radius: 6px; padding: 16px;">
+            <h4 style="margin: 0 0 10px 0; font-size: 14px;">🏦 Bank Transfer</h4>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Internal Bank Name</label>
+              <input type="text" id="cfg_bank_name" class="input-sm" value="{{ payment_config.bank_transfer.bank_name if payment_config and payment_config.bank_transfer else 'United Bank Limited (UBL)' }}" />
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Internal IBAN</label>
+              <input type="text" id="cfg_bank_iban" class="input-sm" value="{{ payment_config.bank_transfer.iban if payment_config and payment_config.bank_transfer else 'PK41UNIL0109000415148702' }}" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Internal Account Holder</label>
+              <input type="text" id="cfg_bank_holder" class="input-sm" value="{{ payment_config.bank_transfer.account_holder if payment_config and payment_config.bank_transfer else 'Muhammad Jumma' }}" />
+            </div>
+          </div>
+
+          <!-- Easypaisa -->
+          <div style="background: #FCFBF9; border: 1px solid #E8E2D9; border-radius: 6px; padding: 16px;">
+            <h4 style="margin: 0 0 10px 0; font-size: 14px;">📱 Easypaisa</h4>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Internal Account Number</label>
+              <input type="text" id="cfg_ep_number" class="input-sm" value="{{ payment_config.easypaisa.account_number if payment_config and payment_config.easypaisa else '03156045403' }}" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Internal Account Holder</label>
+              <input type="text" id="cfg_ep_holder" class="input-sm" value="{{ payment_config.easypaisa.account_holder if payment_config and payment_config.easypaisa else 'Muhammad Jumma' }}" />
+            </div>
+          </div>
+
+          <!-- JazzCash -->
+          <div style="background: #FCFBF9; border: 1px solid #E8E2D9; border-radius: 6px; padding: 16px;">
+            <h4 style="margin: 0 0 10px 0; font-size: 14px;">📱 JazzCash</h4>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Internal Account Number</label>
+              <input type="text" id="cfg_jc_number" class="input-sm" value="{{ payment_config.jazzcash.account_number if payment_config and payment_config.jazzcash else '03081755403' }}" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">Internal Account Holder</label>
+              <input type="text" id="cfg_jc_holder" class="input-sm" value="{{ payment_config.jazzcash.account_holder if payment_config and payment_config.jazzcash else 'Muhammad Jumma' }}" />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: right;">
+          <button type="submit" class="btn-primary" style="padding: 10px 24px; font-size: 12.5px;">Save Gateway Configuration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast-notification">Notification</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function switchAdminTab(tabId, btn) {
+  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-content').forEach(c => c.style.display = 'none');
+  btn.classList.add('active');
+  const target = document.getElementById(tabId);
+  if (target) target.style.display = 'block';
+}
+
+function filterOrders(filterVal) {
+  const rows = document.querySelectorAll('.order-row');
+  rows.forEach(r => {
+    if (filterVal === 'ALL') {
+      r.style.display = '';
+      return;
+    }
+    const payStatus = r.getAttribute('data-paystatus');
+    const ordStatus = r.getAttribute('data-ordstatus');
+    if (payStatus === filterVal || ordStatus === filterVal) {
+      r.style.display = '';
+    } else {
+      r.style.display = 'none';
+    }
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast-notification');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+async function saveOrderRow(orderNum) {
+  const payStatus = document.getElementById(`pay-status-${orderNum}`).value;
+  const ordStatus = document.getElementById(`ord-status-${orderNum}`).value;
+  const carrier = document.getElementById(`carrier-${orderNum}`).value.trim();
+  const trackingNumber = document.getElementById(`tracknum-${orderNum}`).value.trim();
+
+  try {
+    const res = await fetch(`/api/admin/orders/${orderNum}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        payment_status: payStatus,
+        order_status: ordStatus,
+        carrier: carrier,
+        tracking_number: trackingNumber
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      const payBadge = document.getElementById(`pay-badge-${orderNum}`);
+      if (payBadge) {
+        payBadge.textContent = payStatus;
+        payBadge.className = 'badge-status ' + payStatus.toLowerCase().replace(/\s+/g, '-');
+      }
+      const ordBadge = document.getElementById(`ord-badge-${orderNum}`);
+      if (ordBadge) {
+        ordBadge.textContent = ordStatus;
+        ordBadge.className = 'badge-status ' + ordStatus.toLowerCase().replace(/\s+/g, '-');
+      }
+      showToast(`✓ Order ${orderNum} updated successfully!`);
+    } else {
+      alert(`Error updating order: ${data.error}`);
+    }
+  } catch (err) {
+    alert(`Server error: ${err.message}`);
+  }
+}
+
+async function savePaymentConfig(e) {
+  e.preventDefault();
+  const payload = {
+    bank_transfer: {
+      account_holder: document.getElementById('cfg_bank_holder').value.trim(),
+      iban: document.getElementById('cfg_bank_iban').value.trim(),
+      bank_name: document.getElementById('cfg_bank_name').value.trim()
+    },
+    easypaisa: {
+      account_holder: document.getElementById('cfg_ep_holder').value.trim(),
+      account_number: document.getElementById('cfg_ep_number').value.trim()
+    },
+    jazzcash: {
+      account_holder: document.getElementById('cfg_jc_holder').value.trim(),
+      account_number: document.getElementById('cfg_jc_number').value.trim()
+    }
+  };
+
+  try {
+    const res = await fetch('/api/admin/payment-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('✓ Payment Gateway configurations saved securely!');
+    } else {
+      alert(`Error: ${data.error}`);
+    }
+  } catch (err) {
+    alert(`Server error: ${err.message}`);
+  }
+}
+
+const ADMIN_PRODUCTS = {{ products | tojson }};
+
+function openAddProduct() {
+  document.getElementById('prod-form-title').textContent = 'Add New Product';
+  document.getElementById('prod-id').value = '';
+  document.getElementById('prod-title').value = '';
+  document.getElementById('prod-subtitle').value = '';
+  document.getElementById('prod-description').value = '';
+  document.getElementById('prod-category').value = 'Bridal';
+  document.querySelectorAll('input[name="prod_occasions"]').forEach(cb => cb.checked = (cb.value === 'Bridal'));
+  document.getElementById('prod-base-price').value = '';
+  document.getElementById('prod-sale-price').value = '';
+  document.getElementById('prod-color-name').value = '';
+  document.getElementById('prod-color-hex').value = '#0E0D0D';
+  document.getElementById('prod-stock').value = '5';
+  document.getElementById('prod-sizes').value = 'XS, S, M, L, XL, Custom Stitched';
+  document.getElementById('prod-fabric').value = '';
+  document.getElementById('prod-embellishment').value = '';
+  document.getElementById('prod-published').checked = true;
+  document.getElementById('prod-images').value = '';
+  document.getElementById('prod-images-note').textContent = 'Select 1 or more images (Model, Front, Back, Shalwar, Dupatta).';
+  document.getElementById('product-editor-panel').style.display = 'block';
+  document.getElementById('product-editor-panel').scrollIntoView({ behavior: 'smooth' });
+}
+
+function editProductById(id) {
+  const p = ADMIN_PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('prod-form-title').textContent = 'Edit Product: ' + p.title;
+  document.getElementById('prod-id').value = p.id;
+  document.getElementById('prod-title').value = p.title || '';
+  document.getElementById('prod-subtitle').value = p.subtitle || '';
+  document.getElementById('prod-description').value = p.description || '';
+  document.getElementById('prod-category').value = p.category || 'Bridal';
+  const occs = (p.occasions && p.occasions.length) ? p.occasions : [p.occasion];
+  document.querySelectorAll('input[name="prod_occasions"]').forEach(cb => {
+    cb.checked = occs.map(o => o.toLowerCase()).includes(cb.value.toLowerCase());
+  });
+  document.getElementById('prod-base-price').value = p.base_price_pkr || '';
+  document.getElementById('prod-sale-price').value = p.sale_price_pkr || '';
+  const col = (p.colors && p.colors[0]) ? p.colors[0] : {};
+  document.getElementById('prod-color-name').value = col.name || 'Original';
+  document.getElementById('prod-color-hex').value = col.hex || '#0E0D0D';
+  document.getElementById('prod-stock').value = col.stock_count !== undefined ? col.stock_count : 5;
+  document.getElementById('prod-sizes').value = (p.sizes || []).join(', ');
+  document.getElementById('prod-fabric').value = p.fabric || '';
+  document.getElementById('prod-embellishment').value = p.embellishment_details || '';
+  document.getElementById('prod-published').checked = p.is_published !== false;
+  document.getElementById('prod-images').value = '';
+  document.getElementById('prod-images-note').textContent = 'Optional when editing: upload new images to replace existing gallery.';
+  document.getElementById('product-editor-panel').style.display = 'block';
+  document.getElementById('product-editor-panel').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function submitProductForm(e) {
+  e.preventDefault();
+  const fd = new FormData();
+  fd.append('id', document.getElementById('prod-id').value);
+  fd.append('title', document.getElementById('prod-title').value.trim());
+  fd.append('subtitle', document.getElementById('prod-subtitle').value.trim());
+  fd.append('description', document.getElementById('prod-description').value.trim());
+  fd.append('category', document.getElementById('prod-category').value);
+  document.querySelectorAll('input[name="prod_occasions"]:checked').forEach(cb => fd.append('occasions', cb.value));
+  fd.append('base_price_pkr', document.getElementById('prod-base-price').value);
+  fd.append('sale_price_pkr', document.getElementById('prod-sale-price').value);
+  fd.append('color_name', document.getElementById('prod-color-name').value.trim());
+  fd.append('color_hex', document.getElementById('prod-color-hex').value);
+  fd.append('stock_count', document.getElementById('prod-stock').value);
+  fd.append('sizes', document.getElementById('prod-sizes').value);
+  fd.append('fabric', document.getElementById('prod-fabric').value.trim());
+  fd.append('embellishment_details', document.getElementById('prod-embellishment').value.trim());
+  fd.append('is_published', document.getElementById('prod-published').checked ? 'true' : 'false');
+
+  const files = document.getElementById('prod-images').files;
+  for (let i = 0; i < files.length; i++) {
+    fd.append('images', files[i]);
+  }
+
+  const btn = document.getElementById('btn-save-product');
+  btn.disabled = true;
+  btn.textContent = 'SAVING...';
+
+  try {
+    const res = await fetch('/api/admin/products', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.success) {
+      showToast('✓ ' + data.message);
+      setTimeout(() => window.location.reload(), 600);
+    } else {
+      alert('Error: ' + (data.error || 'Could not save product.'));
+      btn.disabled = false;
+      btn.textContent = 'SAVE PRODUCT';
+    }
+  } catch (err) {
+    alert('Server error: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'SAVE PRODUCT';
+  }
+}
+
+async function togglePublishProduct(id, nextState) {
+  try {
+    const res = await fetch(`/api/admin/products/${id}/toggle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ is_published: nextState })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(nextState ? '✓ Product published live!' : '✓ Product unpublished (hidden from store).');
+      setTimeout(() => window.location.reload(), 500);
+    }
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+async function deleteProduct(id, title) {
+  if (!confirm(`Are you sure you want to permanently delete "${title}"?`)) return;
+  try {
+    const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast('✓ Product deleted permanently.');
+      setTimeout(() => window.location.reload(), 500);
+    } else {
+      alert('Error: ' + data.error);
+    }
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+function viewOrderReceipt(orderNum, receiptName) {
+  const modal = document.getElementById('receipt-viewer-modal');
+  const title = document.getElementById('rv-title');
+  const img = document.getElementById('rv-img');
+  const frame = document.getElementById('rv-pdf');
+  const dl = document.getElementById('rv-download');
+  const url = `/api/admin/receipt/${orderNum}`;
+
+  title.textContent = `Payment Receipt — Order ${orderNum}`;
+  dl.href = url;
+  if ((receiptName || '').toLowerCase().endsWith('.pdf')) {
+    img.style.display = 'none';
+    frame.src = url;
+    frame.style.display = 'block';
+  } else {
+    frame.style.display = 'none';
+    img.src = url;
+    img.style.display = 'block';
+  }
+  modal.style.display = 'flex';
+}
+
+async function confirmPaymentOrder(orderNum) {
+  if (!confirm(`Have you verified in your receiving UBL / JazzCash / Easypaisa account that funds for order ${orderNum} have arrived? This will mark the order as Paid & Confirmed.`)) {
+    return;
+  }
+  try {
+    const res = await fetch(`/api/admin/orders/${orderNum}/confirm`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`✓ Order ${orderNum} confirmed as Paid!`);
+      setTimeout(() => window.location.reload(), 600);
+    } else {
+      alert('Error: ' + (data.error || 'Could not confirm order.'));
+    }
+  } catch (err) {
+    alert('Server error: ' + err.message);
+  }
+}
+
+async function rejectPaymentOrder(orderNum) {
+  const reason = prompt(`Enter reason for rejecting payment for order ${orderNum}:`, 'Payment not received in receiving account or invalid receipt.');
+  if (reason === null) return;
+  try {
+    const res = await fetch(`/api/admin/orders/${orderNum}/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: reason })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`Payment for ${orderNum} marked Rejected.`);
+      setTimeout(() => window.location.reload(), 600);
+    } else {
+      alert('Error: ' + (data.error || 'Could not reject payment.'));
+    }
+  } catch (err) {
+    alert('Server error: ' + err.message);
+  }
+}
+
+let activeImgProductId = null;
+
+function openEditProductImages(productId) {
+  activeImgProductId = productId;
+  const p = ADMIN_PRODUCTS.find(x => x.id === productId);
+  if (!p) return;
+  renderProductImagesModal(p);
+  document.getElementById('product-images-modal').style.display = 'flex';
+}
+
+function renderProductImagesModal(p) {
+  document.getElementById('pim-title').textContent = 'Edit Product Images — ' + p.title;
+  const grid = document.getElementById('pim-gallery-grid');
+  let gal = (p.gallery_images && p.gallery_images.length) ? p.gallery_images : [];
+  if (!gal.length && p.colors && p.colors[0]) {
+    gal = [{ title: 'Main Image', image: p.colors[0].image }];
+  }
+
+  grid.innerHTML = gal.map((g, idx) => `
+    <div style="border: 1.5px solid ${idx === 0 ? '#BFA15F' : '#E5E7EB'}; border-radius: 8px; padding: 10px; background: ${idx === 0 ? '#FFFDF7' : '#FFF'}; display: flex; flex-direction: column; gap: 8px;">
+      <div style="position: relative;">
+        <img src="/static/images/${g.image}" style="width: 100%; height: 170px; object-fit: cover; border-radius: 6px; border: 1px solid #EEE;" />
+        ${idx === 0 ? '<span style="position:absolute;top:6px;left:6px;background:#0E0D0D;color:#BFA15F;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;">★ MAIN IMAGE</span>' : `<span style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,0.65);color:#FFF;font-size:10px;padding:2px 7px;border-radius:4px;">#${idx + 1}</span>`}
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${idx > 0 ? `<button type="button" onclick="setMainProductImage(${idx})" style="flex:1;padding:5px 7px;background:#BFA15F;color:#0E0D0D;border:none;border-radius:4px;font-size:10.5px;font-weight:700;cursor:pointer;">Set as Main</button>` : ''}
+        ${idx > 0 ? `<button type="button" onclick="reorderProductImage(${idx}, ${idx - 1})" style="padding:5px 8px;background:#E5E7EB;border:none;border-radius:4px;font-size:11px;cursor:pointer;" title="Move Left">←</button>` : ''}
+        ${idx < gal.length - 1 ? `<button type="button" onclick="reorderProductImage(${idx}, ${idx + 1})" style="padding:5px 8px;background:#E5E7EB;border:none;border-radius:4px;font-size:11px;cursor:pointer;" title="Move Right">→</button>` : ''}
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <label style="flex:1;text-align:center;padding:5px 7px;background:#0E0D0D;color:#FFF;border-radius:4px;font-size:10.5px;cursor:pointer;">
+          Replace
+          <input type="file" accept="image/*" style="display:none;" onchange="replaceProductImage(${idx}, this)" />
+        </label>
+        ${gal.length > 1 ? `<button type="button" onclick="deleteProductImage(${idx})" style="padding:5px 8px;background:#991B1B;color:#FFF;border:none;border-radius:4px;font-size:10.5px;cursor:pointer;">Delete</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function _syncUpdatedProduct(updated) {
+  const idx = ADMIN_PRODUCTS.findIndex(x => x.id === updated.id);
+  if (idx >= 0) ADMIN_PRODUCTS[idx] = updated;
+  renderProductImagesModal(updated);
+}
+
+async function addAdditionalProductImages() {
+  const input = document.getElementById('pim-add-files');
+  if (!input || !input.files || !input.files.length) {
+    alert('Please select 1 or more images to add.');
+    return;
+  }
+  const fd = new FormData();
+  for (let i = 0; i < input.files.length; i++) fd.append('images', input.files[i]);
+  const res = await fetch(`/api/admin/products/${activeImgProductId}/images/add`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.success) {
+    input.value = '';
+    showToast('✓ ' + data.message);
+    _syncUpdatedProduct(data.product);
+  } else {
+    alert('Error: ' + data.error);
+  }
+}
+
+async function replaceProductImage(index, input) {
+  if (!input.files || !input.files[0]) return;
+  const fd = new FormData();
+  fd.append('index', index);
+  fd.append('image', input.files[0]);
+  const res = await fetch(`/api/admin/products/${activeImgProductId}/images/replace`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.success) {
+    showToast('✓ ' + data.message);
+    _syncUpdatedProduct(data.product);
+  } else {
+    alert('Error: ' + data.error);
+  }
+}
+
+async function setMainProductImage(index) {
+  const res = await fetch(`/api/admin/products/${activeImgProductId}/images/set-main`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ index })
+  });
+  const data = await res.json();
+  if (data.success) {
+    showToast('✓ ' + data.message);
+    _syncUpdatedProduct(data.product);
+  } else {
+    alert('Error: ' + data.error);
+  }
+}
+
+async function reorderProductImage(fromIdx, toIdx) {
+  const res = await fetch(`/api/admin/products/${activeImgProductId}/images/reorder`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from_index: fromIdx, to_index: toIdx })
+  });
+  const data = await res.json();
+  if (data.success) {
+    showToast('✓ ' + data.message);
+    _syncUpdatedProduct(data.product);
+  } else {
+    alert('Error: ' + data.error);
+  }
+}
+
+async function deleteProductImage(index) {
+  if (!confirm('Delete this image from the product?')) return;
+  const res = await fetch(`/api/admin/products/${activeImgProductId}/images/delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ index })
+  });
+  const data = await res.json();
+  if (data.success) {
+    showToast('✓ ' + data.message);
+    _syncUpdatedProduct(data.product);
+  } else {
+    alert('Error: ' + data.error);
+  }
+}
+</script>
+
+<!-- Edit Product Images Modal -->
+<div id="product-images-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:99999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#FAF8F5; border:1.5px solid #BFA15F; border-radius:10px; max-width:860px; width:100%; padding:24px; max-height:90vh; overflow:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #E8E2D9; padding-bottom:10px;">
+      <h3 id="pim-title" style="font-family:'Cinzel',serif; margin:0; font-size:18px;">Edit Product Images</h3>
+      <button type="button" onclick="document.getElementById('product-images-modal').style.display='none'; window.location.reload();" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+    </div>
+
+    <div style="background:#FFF; border:1px solid #DDD6CA; border-radius:8px; padding:14px; margin-bottom:18px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <div style="flex:1; min-width:220px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">➕ Add Additional Images (Multiple Allowed)</label>
+        <input type="file" id="pim-add-files" multiple accept="image/*" style="font-size:12.5px;" />
+      </div>
+      <button type="button" onclick="addAdditionalProductImages()" style="padding:9px 18px; background:#0E0D0D; color:#FAF8F5; border:none; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer;">
+        UPLOAD &amp; ADD IMAGES
+      </button>
+    </div>
+
+    <div id="pim-gallery-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:14px;"></div>
+  </div>
+</div>
+
+<!-- Secure Receipt Viewer Modal -->
+<div id="receipt-viewer-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:99999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#FFF; border-radius:10px; max-width:680px; width:100%; padding:20px; position:relative; max-height:90vh; overflow:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #EEE; padding-bottom:10px;">
+      <h4 id="rv-title" style="font-family:'Cinzel',serif; margin:0;">Payment Receipt</h4>
+      <button type="button" onclick="document.getElementById('receipt-viewer-modal').style.display='none'" style="background:none; border:none; font-size:22px; cursor:pointer;">&times;</button>
+    </div>
+    <div style="text-align:center;">
+      <img id="rv-img" src="" alt="Payment Screenshot" style="display:none; max-width:100%; max-height:65vh; margin:0 auto; border:1px solid #DDD; border-radius:6px;" />
+      <iframe id="rv-pdf" src="" style="display:none; width:100%; height:65vh; border:1px solid #DDD; border-radius:6px;"></iframe>
+    </div>
+    <div style="margin-top:14px; text-align:right;">
+      <a id="rv-download" href="#" target="_blank" style="padding:8px 14px; background:#0E0D0D; color:#FAF8F5; border-radius:5px; font-size:12px; font-weight:600; text-decoration:none;">Open Full Size / Download</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

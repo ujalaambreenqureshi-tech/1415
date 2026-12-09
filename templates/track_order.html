@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Track Your Order | Jumma Couture by Noman{% endblock %}
+
+{% block extra_head %}
+<style>
+.track-page-container {
+  max-width: 960px;
+  margin: 30px auto 80px;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.track-search-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E2D9;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 10px rgba(14, 13, 13, 0.04);
+}
+
+.track-form-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr auto;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+@media (max-width: 700px) {
+  .track-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Stepper */
+.stepper-track {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 30px 0;
+}
+
+.stepper-line-bg {
+  position: absolute;
+  top: 18px;
+  left: 6%;
+  right: 6%;
+  height: 3px;
+  background: #E8E2D9;
+  z-index: 1;
+}
+
+.stepper-line-fill {
+  position: absolute;
+  top: 18px;
+  left: 6%;
+  height: 3px;
+  background: #0E0D0D;
+  z-index: 2;
+  transition: width 0.4s ease;
+}
+
+.stepper-node {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  flex: 1;
+}
+
+.stepper-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #D9D2C7;
+  color: #8C8477;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 8px;
+  transition: all 0.3s ease;
+}
+
+.stepper-node.active .stepper-circle {
+  background: #BFA15F;
+  border-color: #0E0D0D;
+  color: #0E0D0D;
+}
+
+.stepper-node.completed .stepper-circle {
+  background: #0E0D0D;
+  border-color: #0E0D0D;
+  color: #FAF8F5;
+}
+
+.stepper-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4A4641;
+}
+
+.stepper-sub {
+  font-size: 10px;
+  color: #7A7A7A;
+}
+
+@media (max-width: 600px) {
+  .stepper-label {
+    font-size: 10px;
+  }
+  .stepper-sub {
+    display: none;
+  }
+}
+
+/* Details Box */
+.track-details-box {
+  background: #FAF8F5;
+  border: 1px solid #E8E2D9;
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-top: 20px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero-banner" style="background: #0E0D0D; padding: 32px 20px; text-align: center; color: #FAF8F5; margin-bottom: 20px;">
+  <h1 style="font-family: 'Cinzel', serif; font-size: 24px; letter-spacing: 1.5px; margin: 0 0 6px 0; color: #FAF8F5;">Track Your Order</h1>
+  <p style="font-size: 12.5px; color: #CBB279; margin: 0; letter-spacing: 0.5px;">Jumma Couture by Noman | Real-Time Order & Courier Dispatch Status</p>
+</div>
+
+<div class="track-page-container">
+  <!-- Search Form -->
+  <div class="track-search-card">
+    <form action="/track-order" method="GET" class="track-form-grid" id="track-order-form">
+      <div>
+        <label style="display: block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; color: #2A2621;">Order Number <span style="color: #B52A2A;">*</span></label>
+        <input type="text" name="order" id="track_order_input" class="form-control" placeholder="e.g. JUM-2026-8492" value="{{ order_number or '' }}" required />
+      </div>
+      <div>
+        <label style="display: block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; color: #2A2621;">Phone Number / Email</label>
+        <input type="text" name="phone" id="track_contact_input" class="form-control" placeholder="e.g. 0300 1234567 or email" value="{{ phone_or_email or '' }}" />
+      </div>
+      <div>
+        <button type="submit" class="btn-primary" style="padding: 11px 24px; font-size: 13px; font-weight: 700; height: 42px;">TRACK ORDER</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="client-fallback-card" style="display: none;">
+    <!-- Populated via client-side localStorage fallback when static hosting -->
+  </div>
+
+  {% if order %}
+  <!-- Server Rendered Order Status -->
+  <div class="checkout-card" id="server-order-card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #EFEAE2; padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <span style="font-size: 11px; color: #8C6D2B; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">Official Jumma Couture Order</span>
+        <h2 style="font-family: 'Cinzel', serif; font-size: 24px; color: #0E0D0D; margin: 3px 0 2px 0;">{{ order.order_number }}</h2>
+        <span style="font-size: 11.5px; color: #7A7A7A;">Placed on {{ order.created_at[:16] if order.created_at else '' }}</span>
+      </div>
+      <div style="text-align: right;">
+        <div>
+          <span class="badge-status" style="background: #FAF5EB; border: 1px solid #E5DFD4; color: #8C6D2B; font-size: 12px; padding: 4px 12px;">
+            Payment: <strong>{{ order.payment_status }}</strong>
+          </span>
+        </div>
+        <div style="margin-top: 6px;">
+          <span class="badge-status" style="background: #E8F5E9; border: 1px solid #C8E6C9; color: #1B5E20; font-size: 12px; padding: 4px 12px;">
+            Order: <strong>{{ order.order_status or 'Pending' }}</strong>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stepper Calculation -->
+    {% set os = order.order_status or 'Pending' %}
+    {% set step_idx = 1 %}
+    {% set fill_width = '10%' %}
+    {% if os == 'Pending' %}
+      {% set step_idx = 1 %}
+      {% set fill_width = '10%' %}
+    {% elif os == 'Confirmed' %}
+      {% set step_idx = 2 %}
+      {% set fill_width = '30%' %}
+    {% elif os == 'Processing' %}
+      {% set step_idx = 3 %}
+      {% set fill_width = '55%' %}
+    {% elif os == 'Shipped' %}
+      {% set step_idx = 4 %}
+      {% set fill_width = '78%' %}
+    {% elif os == 'Delivered' %}
+      {% set step_idx = 5 %}
+      {% set fill_width = '95%' %}
+    {% endif %}
+
+    <!-- 5-Step Order Stepper -->
+    <div style="margin: 30px 0;">
+      <div class="stepper-track">
+        <div class="stepper-line-bg"></div>
+        <div class="stepper-line-fill" style="width: {{ fill_width }};"></div>
+
+        <div class="stepper-node {% if step_idx >= 1 %}completed{% endif %}">
+          <div class="stepper-circle">{% if step_idx > 1 %}✓{% else %}1{% endif %}</div>
+          <div class="stepper-label">Placed</div>
+          <div class="stepper-sub">Recorded</div>
+        </div>
+
+        <div class="stepper-node {% if step_idx > 2 %}completed{% elif step_idx == 2 %}active{% endif %}">
+          <div class="stepper-circle">{% if step_idx > 2 %}✓{% else %}2{% endif %}</div>
+          <div class="stepper-label">Confirmed</div>
+          <div class="stepper-sub">Verified</div>
+        </div>
+
+        <div class="stepper-node {% if step_idx > 3 %}completed{% elif step_idx == 3 %}active{% endif %}">
+          <div class="stepper-circle">{% if step_idx > 3 %}✓{% else %}3{% endif %}</div>
+          <div class="stepper-label">Processing</div>
+          <div class="stepper-sub">Garments Prepared</div>
+        </div>
+
+        <div class="stepper-node {% if step_idx > 4 %}completed{% elif step_idx == 4 %}active{% endif %}">
+          <div class="stepper-circle">{% if step_idx > 4 %}✓{% else %}4{% endif %}</div>
+          <div class="stepper-label">Shipped</div>
+          <div class="stepper-sub">In Transit</div>
+        </div>
+
+        <div class="stepper-node {% if step_idx == 5 %}completed{% endif %}">
+          <div class="stepper-circle">{% if step_idx == 5 %}✓{% else %}5{% endif %}</div>
+          <div class="stepper-label">Delivered</div>
+          <div class="stepper-sub">Complete</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Courier Tracking Info Banner (if assigned) -->
+    {% if order.payment_status == 'Paid' %}
+    <div style="background: #DCFCE7; border: 1.5px solid #86EFAC; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; color: #166534; font-size: 13px; line-height: 1.5;">
+      <strong>✓ Payment Confirmed &amp; Order Verified:</strong>
+      {{ order.notification_message or 'Your payment has been verified and your order is confirmed for preparation and dispatch.' }}
+    </div>
+    {% elif order.payment_status == 'Rejected' %}
+    <div style="background: #FEE2E2; border: 1.5px solid #FCA5A5; border-radius: 8px; padding: 16px; margin-bottom: 18px; color: #991B1B; font-size: 13px; line-height: 1.5;">
+      <strong>⚠ Payment Rejected — Order Unconfirmed:</strong><br />
+      {{ order.rejection_reason or 'We could not verify your payment in our receiving account.' }}
+      <form id="retry-payment-form" onsubmit="submitRetryPayment(event, '{{ order.order_number }}')" style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #FCA5A5; display: grid; gap: 10px;">
+        <div style="font-weight: 700; color: #7F1D1D;">Retry Payment &amp; Upload New Receipt:</div>
+        <input type="text" id="retry_phone" required placeholder="Confirm your Mobile Number or Email used for order" style="padding: 8px 10px; border: 1px solid #DDD; border-radius: 4px;" value="{{ phone_or_email or '' }}" />
+        <select id="retry_method" style="padding: 8px 10px; border: 1px solid #DDD; border-radius: 4px;">
+          <option value="bank_transfer">UBL Bank Transfer</option>
+          <option value="jazzcash">JazzCash</option>
+          <option value="easypaisa">Easypaisa</option>
+        </select>
+        <input type="text" id="retry_tx_id" required placeholder="New Transaction / Reference ID" style="padding: 8px 10px; border: 1px solid #DDD; border-radius: 4px;" />
+        <input type="file" id="retry_receipt_file" accept=".jpg,.jpeg,.png,.pdf" required style="background: #FFF; padding: 6px; border: 1px solid #DDD; border-radius: 4px;" />
+        <button type="submit" style="padding: 10px 16px; background: #0E0D0D; color: #FAF8F5; border: none; border-radius: 5px; font-weight: 700; cursor: pointer;">
+          RE-SUBMIT PAYMENT FOR VERIFICATION
+        </button>
+      </form>
+    </div>
+    <script>
+      async function submitRetryPayment(e, orderNum) {
+        e.preventDefault();
+        const fd = new FormData();
+        fd.append('customer_phone', document.getElementById('retry_phone').value.trim());
+        fd.append('payment_method', document.getElementById('retry_method').value);
+        fd.append('transaction_id', document.getElementById('retry_tx_id').value.trim());
+        fd.append('receipt_file', document.getElementById('retry_receipt_file').files[0]);
+        const res = await fetch(`/api/orders/${orderNum}/retry-payment`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success) {
+          alert(data.message);
+          window.location.reload();
+        } else {
+          alert('Error: ' + (data.error || 'Could not re-submit payment.'));
+        }
+      }
+    </script>
+    {% else %}
+    <div style="background: #FFF9EB; border: 1.5px solid #E5D4A6; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; color: #5C491E; font-size: 13px; line-height: 1.5;">
+      <strong>⏳ {{ order.payment_status }}:</strong>
+      {{ order.notification_message or 'Your payment screenshot has been received and is awaiting manual verification by our team. Your order is not confirmed yet.' }}
+    </div>
+    {% endif %}
+
+    {% if order.tracking_number %}
+    <div style="background: #EBF3FC; border: 1.5px solid #BDD7F5; border-radius: 8px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #104C88; letter-spacing: 0.5px;">📦 Courier Consignment Information</div>
+        <div style="font-size: 15px; font-weight: 700; color: #0E0D0D; margin-top: 2px;">
+          Carrier: {{ order.carrier or 'Domestic Express Courier' }}
+        </div>
+        <div style="font-size: 13px; color: #333; margin-top: 2px;">
+          Tracking Number: <strong style="font-family: monospace; letter-spacing: 0.8px;">{{ order.tracking_number }}</strong>
+        </div>
+      </div>
+      <div>
+        <span style="display: inline-block; background: #0E0D0D; color: #FAF8F5; padding: 6px 14px; border-radius: 4px; font-size: 11.5px; font-weight: 600;">Dispatched</span>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Items & Payment Breakdown -->
+    <div class="track-details-box">
+      <h4 style="font-family: 'Cinzel', serif; font-size: 14px; margin: 0 0 12px 0; color: #0E0D0D;">Ordered Ensembles ({{ items|length }})</h4>
+      {% for it in items %}
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #E0D9CC; padding: 8px 0; font-size: 12.5px;">
+        <div>
+          <strong>{{ it.title }}</strong>
+          <span style="color: #6E6860; font-size: 11px;"> | Size: {{ it.size or 'M' }} × {{ it.qty }}</span>
+        </div>
+        <div style="font-weight: 700;">Rs. {{ "{:,}".format((it.price * it.qty)|int) }}</div>
+      </div>
+      {% endfor %}
+
+      <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-top: 12px; padding-top: 10px; border-top: 1.5px solid #D9D2C7;">
+        <span>Grand Total:</span>
+        <span>Rs. {{ "{:,}".format(order.total_amount|int) }}</span>
+      </div>
+    </div>
+
+    <!-- Customer Delivery Details -->
+    <div style="margin-top: 16px; font-size: 12px; color: #6E6860; line-height: 1.6;">
+      <strong>Delivery Address:</strong> {{ order.customer_name }} | {{ order.address }}, {{ order.city }}, Pakistan<br />
+      <strong>Contact:</strong> 📞 {{ order.customer_phone }} {% if order.customer_email %}| ✉️ {{ order.customer_email }}{% endif %}<br />
+      <strong>Payment Method:</strong> {{ order.payment_method }}
+    </div>
+  </div>
+
+  {% elif order_number %}
+  <div class="checkout-card" id="not-found-card" style="text-align: center; padding: 40px;">
+    <p style="font-size: 32px; margin-bottom: 10px;">🔍</p>
+    <h3 style="font-family: 'Cinzel', serif; font-size: 18px; color: #0E0D0D; margin-bottom: 6px;">Order Not Found</h3>
+    <p style="color: #6E6860; font-size: 13px;">We could not locate order <strong>{{ order_number }}</strong> in our primary records. Please double-check the Order ID received at checkout.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Check localStorage for offline/static tracking fallback
+document.addEventListener('DOMContentLoaded', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const qOrder = urlParams.get('order');
+
+  if (qOrder && (!document.getElementById('server-order-card'))) {
+    try {
+      const history = JSON.parse(localStorage.getItem('heritage_orders_history') || '[]');
+      const match = history.find(o => o.order_number.toUpperCase() === qOrder.toUpperCase());
+      if (match) {
+        renderClientOrderCard(match);
+      }
+    } catch (e) {}
+  }
+});
+
+function renderClientOrderCard(order) {
+  const container = document.getElementById('client-fallback-card');
+  const notFoundCard = document.getElementById('not-found-card');
+  if (notFoundCard) notFoundCard.style.display = 'none';
+
+  let itemsHtml = '';
+  if (order.items && order.items.length) {
+    order.items.forEach(it => {
+      itemsHtml += `
+        <div style="display:flex; justify-content:space-between; border-bottom:1px dashed #E0D9CC; padding:8px 0; font-size:12.5px;">
+          <div><strong>${it.title}</strong> <span style="color:#6E6860; font-size:11px;">| Size: ${it.size || 'M'} × ${it.qty}</span></div>
+          <div style="font-weight:700;">Rs. ${Number(it.price * it.qty).toLocaleString()}</div>
+        </div>
+      `;
+    });
+  }
+
+  container.innerHTML = `
+    <div class="checkout-card">
+      <div style="display:flex; justify-content:space-between; border-bottom:1px solid #EFEAE2; padding-bottom:14px; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span style="font-size:11px; color:#8C6D2B; font-weight:700; text-transform:uppercase;">Official Jumma Couture Order</span>
+          <h2 style="font-family:'Cinzel', serif; font-size:22px; color:#0E0D0D; margin:2px 0;">${order.order_number}</h2>
+          <span style="font-size:11.5px; color:#7A7A7A;">Recent Order from Device</span>
+        </div>
+        <div>
+          <span class="badge-status" style="background:#FAF5EB; border:1px solid #E5DFD4; color:#8C6D2B; font-size:12px; padding:4px 12px;">Payment: <strong>${order.payment_status || 'Unpaid'}</strong></span>
+        </div>
+      </div>
+      <div class="track-details-box">
+        <h4 style="font-family:'Cinzel', serif; font-size:14px; margin:0 0 10px 0;">Ordered Items</h4>
+        ${itemsHtml}
+        <div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px; margin-top:12px; padding-top:10px; border-top:1.5px solid #D9D2C7;">
+          <span>Grand Total:</span>
+          <span>Rs. ${Number(order.total_amount).toLocaleString()}</span>
+        </div>
+      </div>
+      <div style="margin-top:16px; font-size:12px; color:#6E6860; line-height:1.6;">
+        <strong>Customer:</strong> ${order.customer_name} | 📞 ${order.customer_phone}<br />
+        <strong>Delivery:</strong> ${order.delivery_address}<br />
+        <strong>Payment Method:</strong> ${order.payment_method}
+      </div>
+    </div>
+  `;
+  container.style.display = 'block';
+}
+</script>
+{% endblock %}

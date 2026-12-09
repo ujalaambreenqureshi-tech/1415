@@ -1,0 +1,37 @@
+{
+  "card": {
+    "enabled": true,
+    "title": "Credit card / Debit Card",
+    "badge": "Debit & Credit Cards",
+    "icon": "💳",
+    "description": "Pay securely with any Visa, Mastercard, or UnionPay card."
+  },
+  "easypaisa": {
+    "enabled": true,
+    "title": "Easypaisa",
+    "badge": "Official Gateway",
+    "icon": "📱",
+    "description": "Pay securely with your Easypaisa Mobile Account."
+  },
+  "jazzcash": {
+    "enabled": true,
+    "title": "JazzCash",
+    "badge": "Official Gateway",
+    "icon": "📱",
+    "description": "Pay securely with your JazzCash Mobile Account."
+  },
+  "bank_transfer": {
+    "enabled": true,
+    "title": "Bank Deposit",
+    "badge": "Direct Deposit",
+    "icon": "🏦",
+    "description": "Direct bank deposit. You will receive private transfer instructions upon order placement."
+  },
+  "private_merchant_bank": {
+    "account_holder": "Muhammad Jumma",
+    "bank_name": "United Bank Limited (UBL)",
+    "iban": "PK41UNIL0109000415148702",
+    "mobile_account": "03156045403",
+    "note": "Internal merchant settlement account. NEVER exposed on public customer-facing frontend."
+  }
+}
